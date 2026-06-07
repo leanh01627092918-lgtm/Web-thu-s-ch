@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block title %}Thanh Toán Hóa Đơn — BookRental{% endblock %}
+
+{% block content %}
+<div class="form-wrapper" style="max-width: 600px; margin: 40px auto;">
+    <div class="form-card" style="text-align: center; padding: 30px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1);">
+        <div class="form-header" style="margin-bottom: 20px;">
+            <h1 style="color: #2a9d8f;">💰 Thanh Toán Thuê Sách</h1>
+            <p>Quét mã QR dưới đây bằng ứng dụng Ngân hàng (Banking) để chuyển khoản</p>
+        </div>
+
+        <div style="background-color: #f8f9fa; padding: 15px; border-radius: 8px; text-align: left; margin-bottom: 25px; border-left: 5px solid #2a9d8f;">
+            <p style="margin: 5px 0;"><strong>Sách thuê:</strong> {{ rental.book.title }}</p>
+            <p style="margin: 5px 0;"><strong>Tác giả:</strong> {{ rental.book.author }}</p>
+            <p style="margin: 5px 0;"><strong>Ngày thuê:</strong> {{ rental.rent_date.strftime('%d/%m/%Y %H:%M') }}</p>
+            <p style="margin: 5px 0; color: #e63946; font-size: 1.1rem;"><strong>Số tiền cần chuyển:</strong> {{ "{:,}".format(rental.book.price) }}đ</p>
+            <p style="margin: 5px 0; font-size: 0.9rem; color: #666;"><strong>Nội dung chuyển khoản (Bắt buộc giữ nguyên):</strong> <span style="background: #e9ecef; padding: 2px 6px; border-radius: 4px; font-family: monospace; font-weight: bold; color: #333;">ThueSach{{ rental.id }}</span></p>
+        </div>
+
+        <div style="margin: 20px 0;">
+            <img src="{{ qr_url }}" alt="Mã QR Chuyển Khoản" style="max-width: 280px; width: 100%; border: 1px solid #ddd; border-radius: 12px; padding: 10px; background: #fff;">
+            <p style="font-size: 0.85rem; color: #888; margin-top: 8px;">ℹ️ Mã QR đã tự động điền sẵn số tiền và nội dung chuyển khoản.</p>
+        </div>
+
+        <form method="POST" action="{{ url_for('confirm_payment', rental_id=rental.id) }}">
+            <div style="display: flex; gap: 10px; justify-content: center; margin-top: 25px;">
+                <a href="{{ url_for('my_rentals') }}" class="btn-secondary" style="text-decoration: none; padding: 10px 20px; line-height: 22px;">Quay lại</a>
+                <button type="submit" class="btn-primary" style="background-color: #2a9d8f; border-color: #2a9d8f; padding: 10px 25px;" onclick="return confirm('Bạn chắc chắn đã quét mã QR và chuyển khoản thành công?')">
+                    ✓ Tôi đã chuyển tiền thành công
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

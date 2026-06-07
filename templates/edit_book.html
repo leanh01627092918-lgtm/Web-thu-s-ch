@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+{% block title %}Sửa Sách — BookRental{% endblock %}
+
+{% block content %}
+<div class="form-wrapper">
+    <div class="form-card">
+        <div class="form-header">
+            <h1>✏️ Chỉnh Sửa Sách</h1>
+            <p>Cập nhật thông tin cho cuốn sách</p>
+        </div>
+
+        <form method="POST" action="{{ url_for('edit_book', book_id=book.id) }}"
+              enctype="multipart/form-data">
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Tên sách *</label>
+                    <input type="text" name="title"
+                           value="{{ book.title }}" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Tác giả *</label>
+                    <input type="text" name="author"
+                           value="{{ book.author }}" required>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Thể loại *</label>
+                    <input type="text" name="category"
+                           value="{{ book.category }}" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Số lượng *</label>
+                    <input type="number" name="quantity"
+                           value="{{ book.quantity }}" min="0" required>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Giá thuê sách (đ/ngày) *</label>
+                    <input type="number" name="price"
+                           value="{{ book.price }}" min="0" required>
+                </div>
+                
+                <div class="form-group" style="visibility: hidden; pointer-events: none;">
+                    <label>Spacer</label>
+                    <input type="text">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Ảnh bìa sách</label>
+
+                {% if book.image %}
+                <div style="margin-bottom:10px;">
+                    <p style="font-size:0.85rem; color:#666;">Ảnh hiện tại:</p>
+                    <img src="{{ get_image_url(book.image) }}"
+                         alt="Current" style="max-height:120px; border-radius:8px;"
+                         onerror="this.style.display='none'">
+                </div>
+                {% endif %}
+
+                <div class="file-upload-box">
+                    <input type="file" id="image" name="image"
+                           accept="image/*" onchange="previewImage(this)">
+                    <label for="image" class="file-upload-label">
+                        <span class="upload-icon">📷</span>
+                        <span>Chọn ảnh mới (bỏ trống để giữ ảnh cũ)</span>
+                    </label>
+                </div>
+                <img id="preview" src="" alt="Preview"
+                     style="display:none; margin-top:10px; max-height:200px; border-radius:8px;">
+            </div>
+
+            <div class="form-buttons">
+                <a href="{{ url_for('index') }}" class="btn-secondary">Hủy</a>
+                <button type="submit" class="btn-primary">Lưu Thay Đổi</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function previewImage(input) {
+    const preview = document.getElementById('preview');
+    if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            preview.src = e.target.result;
+            preview.style.display = 'block';
+        };
+        reader.readAsDataURL(input.files[0]);
+    }
+}
+</script>
+{% endblock %}

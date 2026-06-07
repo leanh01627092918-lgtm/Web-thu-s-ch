@@ -1,0 +1,125 @@
+{% extends 'base.html' %}
+{% block title %}Trang Chủ — Thư Viện Online{% endblock %}
+
+{% block content %}
+
+<section class="hero">
+    <div class="hero-content">
+        <h1>Thư Viện Sách Trực Tuyến</h1>
+        <p>Khám phá và thuê sách yêu thích của bạn ngay hôm nay</p>
+    </div>
+</section>
+
+<section class="search-section">
+    <div class="container">
+        <form method="GET" action="{{ url_for('index') }}" class="search-form">
+            <div class="search-bar">
+                <input type="text" name="q" value="{{ keyword }}"
+                       placeholder="🔍  Tìm theo tên sách, tác giả, thể loại...">
+                <button type="submit" class="btn-search">Tìm kiếm</button>
+            </div>
+
+            <div class="category-filters">
+                <a href="{{ url_for('index', q=keyword) }}"
+                   class="tag {% if not selected_category %}tag-active{% endif %}">
+                   Tất cả
+                </a>
+                {% for cat in categories %}
+                <a href="{{ url_for('index', q=keyword, category=cat) }}"
+                   class="tag {% if selected_category == cat %}tag-active{% endif %}">
+                   {{ cat }}
+                </a>
+                {% endfor %}
+            </div>
+        </form>
+    </div>
+</section>
+
+<section class="books-section">
+    <div class="container">
+
+        <div class="section-header">
+            <h2>
+                {% if keyword %}
+                    Kết quả tìm kiếm: "{{ keyword }}"
+                {% elif selected_category %}
+                    Thể loại: {{ selected_category }}
+                {% else %}
+                    Tất cả sách
+                {% endif %}
+            </h2>
+            <span class="book-count">{{ books|length }} cuốn</span>
+        </div>
+
+        {% if books %}
+        <div class="books-grid">
+            {% for book in books %}
+            <div class="book-card">
+                
+                <a href="{{ url_for('book_detail', book_id=book.id) }}" style="text-decoration: none; display: block; color: inherit;">
+                    <div class="book-cover">
+                        <img src="{{ get_image_url(book.image) }}"
+                             alt="{{ book.title }}"
+                             style="width: 100%; height: 100%; object-fit: cover;"
+                             onerror="this.src='https://via.placeholder.com/200x280/2d6a4f/ffffff?text=📚'">
+                        
+                        {% if book.quantity == 0 %}
+                            <div class="badge-out">Hết sách</div>
+                        {% elif book.quantity <= 2 %}
+                            <div class="badge-low">Còn ít</div>
+                        {% endif %}
+                    </div>
+                </a>
+
+                <div class="book-info">
+                    <span class="book-category">{{ book.category }}</span>
+                    
+                    <a href="{{ url_for('book_detail', book_id=book.id) }}" style="text-decoration: none; color: inherit;">
+                        <h3 class="book-title" style="transition: color 0.2s; cursor: pointer;">{{ book.title }}</h3>
+                    </a>
+                    
+                    <p class="book-author">✍️ {{ book.author }}</p>
+                    <p class="book-qty">
+                        📦 Còn lại: <strong>{{ book.quantity }}</strong> cuốn
+                    </p>
+                    <p class="book-price" style="margin-top: 5px; font-size: 0.95em;">
+                        💰 Giá thuê: <strong style="color: #2d6a4f;">{{ "{:,}".format(book.price) if book.price else book.price }}đ</strong> / ngày
+                    </p>
+                </div>
+
+                <div class="book-actions">
+                    <a href="{{ url_for('book_detail', book_id=book.id) }}" class="btn-rent" style="text-align: center; display: block;">
+                        📖 Xem chi tiết & Thuê
+                    </a>
+
+                    {% if session.get('user_id') and session.get('is_admin') %}
+                        <div class="admin-actions" style="margin-top: 8px;">
+                            <a href="{{ url_for('edit_book', book_id=book.id) }}" class="btn-edit">Sửa</a>
+                            <a href="{{ url_for('delete_book', book_id=book.id) }}" class="btn-delete" onclick="return confirm('Xóa sách này?')">Xóa</a>
+                        </div>
+                    {% endif %}
+                </div>
+                
+            </div>
+            {% endfor %}
+        </div>
+
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-icon">🔍</div>
+            <h3>Không tìm thấy sách nào</h3>
+            <p>Thử tìm kiếm với từ khóa khác</p>
+            <a href="{{ url_for('index') }}" class="btn-primary">Xem tất cả sách</a>
+        </div>
+        {% endif %}
+
+    </div>
+</section>
+
+<style>
+    .book-title:hover {
+        color: #2d6a4f !important;
+    }
+</style>
+
+{% endblock %}

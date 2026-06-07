@@ -1,0 +1,144 @@
+{% extends 'base.html' %}
+{% block title %}Lịch Sử Thuê Sách — BookRental{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="page-header">
+        <h1>
+            {% if is_all %}
+                📋 Quản Lý Toàn Bộ Lịch Sử Thuê
+            {% else %}
+                📋 Sách Đang Thuê Của Tôi
+            {% endif %}
+        </h1>
+    </div>
+
+    {% if rentals %}
+    <div class="table-wrapper">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    {% if is_all %}<th>Người Thuê</th>{% endif %}
+                    <th>Tên Sách</th>
+                    <th>Tác Giả</th>
+                    <th>Giá Thuê</th>
+                    <th>Ngày Thuê</th>
+                    <th>Ngày Trả</th>
+                    <th>Trạng Thái Trả</th>
+                    <th>Thanh Toán</th>
+                    <th>Hành Động</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for rental in rentals %}
+                <tr>
+                    <td>{{ loop.index }}</td>
+                    {% if is_all %}
+                        <td><strong>{{ rental.user.username }}</strong></td>
+                    {% endif %}
+                    <td>{{ rental.book.title }}</td>
+                    <td>{{ rental.book.author }}</td>
+                    <td><strong>{{ "{:,}".format(rental.book.price) }}đ</strong></td>
+                    <td>{{ rental.rent_date.strftime('%d/%m/%Y %H:%M') }}</td>
+                    <td>
+                        {% if rental.return_date %}
+                            {{ rental.return_date.strftime('%d/%m/%Y %H:%M') }}
+                        {% else %}
+                            —
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if rental.return_date %}
+                            <span class="status-returned">✅ Đã trả</span>
+                        {% else %}
+                            <span class="status-renting">📖 Đang thuê</span>
+                        {% endif %}
+                    </td>
+                    
+                    <td>
+                        {% if rental.payment_status == 'Đã thanh toán' %}
+                            <span class="status-returned" style="background-color: #e8f5e9; color: #2e7d32; border: 1px solid #c8e6c9; padding: 4px 8px; border-radius: 4px; font-size: 0.85rem;">✓ Đã trả tiền</span>
+                        {% elif rental.payment_status == 'Chờ duyệt tiền' %}
+                            <span class="status-renting" style="background-color: #fff3e0; color: #e65100; border: 1px solid #ffe0b2; padding: 4px 8px; border-radius: 4px; font-size: 0.85rem;">⌛ Chờ duyệt tiền</span>
+                        {% else %}
+                            <span class="status-renting" style="background-color: #ffe3e3; color: #d32f2f; border: 1px solid #ffcdd2; padding: 4px 8px; border-radius: 4px; font-size: 0.85rem;">✗ Chưa trả tiền</span>
+                        {% endif %}
+                    </td>
+                    
+                    <td>
+                        {% if not is_all %}
+                            <div style="display: flex; gap: 5px; align-items: center;">
+                                {% if rental.payment_status == 'Chưa thanh toán' %}
+                                    <a href="{{ url_for('pay_rental', rental_id=rental.id) }}"
+                                       class="btn-return" style="background-color: #2a9d8f; border-color: #2a9d8f; text-decoration: none;">
+                                        Thanh Toán
+                                    </a>
+                                {% elif rental.payment_status == 'Chờ duyệt tiền' %}
+                                    <span style="color:#e65100; font-size:0.85rem; font-style: italic;">Đang đợi duyệt...</span>
+                                {% endif %}
+
+                                {% if not rental.return_date %}
+                                    <a href="{{ url_for('return_book', rental_id=rental.id) }}"
+                                       class="btn-return"
+                                       onclick="return confirm('Xác nhận trả sách?')">
+                                        Trả Sách
+                                    </a>
+                                {% endif %}
+                                
+                                {% if rental.payment_status == 'Đã thanh toán' and rental.return_date %}
+                                    <span style="color:#aaa; font-size:0.85rem;">Hoàn tất</span>
+                                {% endif %}
+                            </div>
+                        {% else %}
+                            {% if rental.payment_status == 'Chờ duyệt tiền' %}
+                                <a href="{{ url_for('admin_confirm_payment', rental_id=rental.id) }}"
+                                   class="btn-return" style="background-color: #e65100; border-color: #e65100; color: white; text-decoration: none; padding: 4px 10px; font-size: 0.85rem;"
+                                   onclick="return confirm('Xác nhận bạn đã nhận được tiền trong tài khoản OCB?')">
+                                    Duyệt tiền ngay
+                                </a>
+                            {% elif rental.payment_status == 'Chưa thanh toán' %}
+                                <span style="color:#aaa; font-size:0.85rem; font-style: italic;">Chờ khách chuyển...</span>
+                            {% else %}
+                                <span style="color:#2e7d32; font-size:0.85rem; font-weight: bold;">✓ Hợp lệ</span>
+                            {% endif %}
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="rental-stats">
+        {% set active = rentals | selectattr('return_date', 'none') | list %}
+        {% set unpaid = rentals | selectattr('payment_status', 'equalto', 'Chưa thanh toán') | list %}
+        {% set pending = rentals | selectattr('payment_status', 'equalto', 'Chờ duyệt tiền') | list %}
+        <div class="stat-card">
+            <div class="stat-num">{{ rentals | length }}</div>
+            <div class="stat-label">Tổng lượt thuê</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-num">{{ active | length }}</div>
+            <div class="stat-label">Đang thuê</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-num" style="color: #e65100;">{{ pending | length }}</div>
+            <div class="stat-label" style="color: #e65100; font-weight: bold;">Chờ duyệt tiền</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-num" style="color: #d32f2f;">{{ unpaid | length }}</div>
+            <div class="stat-label" style="color: #d32f2f; font-weight: bold;">Chưa thanh toán</div>
+        </div>
+    </div>
+
+    {% else %}
+    <div class="empty-state">
+        <div class="empty-icon">📭</div>
+        <h3>Chưa có lịch sử thuê nào</h3>
+        <p>Hãy khám phá và thuê sách yêu thích của bạn!</p>
+        <a href="{{ url_for('index') }}" class="btn-primary">Xem Danh Sách Sách</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

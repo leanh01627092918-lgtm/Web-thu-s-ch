@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Thư Viện Online System{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="nav-container">
+        <a href="{{ url_for('index') }}" class="nav-brand">
+            <span class="brand-icon">📚</span>
+            <span>Thư viện Online</span>
+        </a>
+
+        <ul class="nav-links">
+            <li><a href="{{ url_for('index') }}">Trang Chủ</a></li>
+
+            {% if session.get('user_id') %}
+                <li><a href="{{ url_for('my_rentals') }}">Sách Đang Thuê</a></li>
+                {% if session.get('is_admin') %}
+                    <li><a href="{{ url_for('add_book') }}" class="btn-nav-admin">+ Thêm Sách</a></li>
+                    <li><a href="{{ url_for('all_rentals') }}">Quản Lý Thuê</a></li>
+                {% endif %}
+                <li class="nav-user">
+                    <span>👤 {{ session['username'] }}</span>
+                    <a href="{{ url_for('logout') }}" class="btn-logout">Đăng Xuất</a>
+                </li>
+            {% else %}
+                <li><a href="{{ url_for('login') }}">Đăng Nhập</a></li>
+                <li><a href="{{ url_for('register') }}" class="btn-nav-register">Đăng Ký</a></li>
+            {% endif %}
+        </ul>
+    </div>
+</nav>
+
+<div class="flash-container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }}">
+                    {{ message }}
+                    <button onclick="this.parentElement.remove()">✕</button>
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+</div>
+
+<main class="main-content">
+    {% block content %}{% endblock %}
+</main>
+
+<footer class="footer">
+    <p>© Thư Viện online </p>
+</footer>
+
+</body>
+</html>
